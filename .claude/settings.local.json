@@ -1,0 +1,39 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node generate-icons.js)",
+      "Bash(npm install:*)",
+      "Bash(timeout 15 node server.js)",
+      "Bash(curl -s \"https://apis.data.go.kr/6410000/busrouteservice/v2/getBusRouteListv2?serviceKey=7dacbbc1f563ab8a4150131b144dff0a2b016a8ebd72b61196931a2fc019c7ec&keyword=200&_type=json\")",
+      "Bash(curl -s -A \"Mozilla/5.0 \\(iPhone; CPU iPhone OS 17_0 like Mac OS X\\) AppleWebKit/605.1.15\" \"https://apis.data.go.kr/6410000/busrouteservice/v2/getBusRouteListv2?serviceKey=7dacbbc1f563ab8a4150131b144dff0a2b016a8ebd72b61196931a2fc019c7ec&keyword=200&_type=json\")",
+      "Bash(curl -v -s \"https://apis.data.go.kr/6410000/busrouteservice/v2/getBusRouteListv2?serviceKey=7dacbbc1f563ab8a4150131b144dff0a2b016a8ebd72b61196931a2fc019c7ec&keyword=200\")",
+      "Bash(curl -s \"https://apis.data.go.kr/6410000/busrouteservice/v2/getBusRouteListv2?serviceKey=7dacbbc1f563ab8a4150131b144dff0a2b016a8ebd72b61196931a2fc019c7ec&keyword=200&numOfRows=10&pageNo=1&_type=json\")",
+      "Bash(curl -s \"https://apis.data.go.kr/6410000/buslocationservice/v2/getBusLocationListv2?serviceKey=7dacbbc1f563ab8a4150131b144dff0a2b016a8ebd72b61196931a2fc019c7ec&routeId=233000268&_type=json\")",
+      "Bash(curl -s \"https://apis.data.go.kr/6410000/busrouteservice/v2/getBusRouteStationListv2?serviceKey=7dacbbc1f563ab8a4150131b144dff0a2b016a8ebd72b61196931a2fc019c7ec&routeId=233000268&_type=json\")",
+      "Bash(curl -s \"https://apis.data.go.kr/6410000/busrouteservice/getBusRouteStationList?serviceKey=7dacbbc1f563ab8a4150131b144dff0a2b016a8ebd72b61196931a2fc019c7ec&routeId=233000268&_type=json\")",
+      "Bash(curl -s \"https://apis.data.go.kr/6410000/busrouteservice/v2/getBusRouteStationListv2?serviceKey=7dacbbc1f563ab8a4150131b144dff0a2b016a8ebd72b61196931a2fc019c7ec&routeId=233000268\")",
+      "Bash(curl -s \"https://apis.data.go.kr/6410000/busstationservice/v2/getBusStationViaRouteListv2?serviceKey=7dacbbc1f563ab8a4150131b144dff0a2b016a8ebd72b61196931a2fc019c7ec&stationId=55398&_type=json\")",
+      "Bash(curl -s \"https://apis.data.go.kr/6410000/busstationservice/v2/getBusStationListv2?serviceKey=7dacbbc1f563ab8a4150131b144dff0a2b016a8ebd72b61196931a2fc019c7ec&stationId=55398&_type=json\")",
+      "Bash(curl -s \"https://www.gbis.go.kr/gbis2014/schMgrAction.do?cmd=getBusRouteDetail&busRouteId=233000268\")",
+      "Bash(curl -s \"https://api.odsay.com/v1/api/searchBusLane?lang=0&busID=233000268&apiKey=demo\")",
+      "Bash(curl -s \"https://apis.data.go.kr/6410000/buslocationservice/v2/getBusLocationListv2?serviceKey=7dacbbc1f563ab8a4150131b144dff0a2b016a8ebd72b61196931a2fc019c7ec&routeId=241317017&_type=json\")",
+      "Bash(timeout 12 node server.js)",
+      "Bash(taskkill /F /IM node.exe)",
+      "Bash(netstat -ano)",
+      "Bash(findstr :3000)",
+      "Bash(findstr LISTENING)",
+      "Bash(taskkill /F /PID 24780)",
+      "Bash(cmd /c \"taskkill /F /PID 24780\")",
+      "Bash(cmd /c \"taskkill /F /PID 24780 2>&1\")",
+      "Bash(echo exit:$?)",
+      "Bash(Get-Process -Id 24780 -ErrorAction SilentlyContinue)",
+      "Bash(Stop-Process -Force)",
+      "Bash(Start-Sleep 2)",
+      "Bash(Select-String \":3000\")",
+      "Bash(kill -9 24780)",
+      "Skill(commit-commands:commit-push-pr)",
+      "Skill(commit-commands:commit-push-pr:*)",
+      "Bash(gh pr:*)"
+    ]
+  }
+}
