@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>동탄역 → 집</title>
+
+  <!-- PWA / iPhone Safari -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="동탄버스">
+  <meta name="theme-color" content="#000000">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="manifest" href="/manifest.json">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #000;
+      --surface: #111;
+      --surface2: #1c1c1e;
+      --border: #2c2c2e;
+      --text: #fff;
+      --text2: rgba(235,235,245,0.6);
+      --text3: #636366;
+      --green: #30d158;
+      --blue: #0a84ff;
+      --orange: #ff9f0a;
+      --yellow: #e8b800;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Header ── */
+    .app-header {
+      background: var(--surface);
+      padding: env(safe-area-inset-top, 14px) 18px 10px;
+      padding-top: max(env(safe-area-inset-top), 14px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .app-title { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+    .app-subtitle { font-size: 12px; color: var(--text3); margin-top: 2px; }
+    .refresh-btn {
+      background: var(--surface2);
+      border: none;
+      border-radius: 20px;
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: opacity 0.15s;
+    }
+    .refresh-btn:active { opacity: 0.6; }
+    .refresh-btn.loading { opacity: 0.5; pointer-events: none; }
+
+    /* ── Timer bar ── */
+    .timer-bar {
+      background: rgba(10,132,255,0.08);
+      padding: 6px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+    }
+    .timer-text { color: var(--blue); font-weight: 700; }
+    .last-update { color: var(--text3); }
+    .timer-progress {
+      height: 2px;
+      background: var(--surface2);
+      position: relative;
+      overflow: hidden;
+    }
+    .timer-progress-fill {
+      position: absolute;
+      left: 0; top: 0;
+      height: 100%;
+      background: var(--blue);
+      border-radius: 2px;
+      transition: width 1s linear;
+    }
+
+    /* ── Section ── */
+    .section-header {
+      padding: 16px 18px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text3);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .bus-grid {
+      padding: 4px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 14px 0;
+    }
+
+    /* ── Bus Card (Option C) ── */
+    .card {
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-rows: auto auto;
+      gap: 0;
+    }
+
+    /* Card background variants */
+    .card-soon   { background: linear-gradient(135deg, #1a2a1a, #1c2e1c); border: 1px solid #2a3d2a; }
+    .card-active { background: linear-gradient(135deg, #1a1e2e, #1c2030); border: 1px solid #2a2e45; }
+    .card-far    { background: linear-gradient(135deg, #1e1a1a, #2a1e1e); border: 1px solid #3a2a2a; }
+    .card-none   { background: var(--surface); border: 1px solid var(--border); opacity: 0.4; }
+
+    /* Bus number */
+    .bus-num {
+      font-size: 20px;
+      font-weight: 900;
+      grid-column: 1;
+      grid-row: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .num-regular { color: var(--green); }
+    .num-hbus    { color: var(--yellow); }
+    .num-none    { color: #444; }
+
+    /* Soon badge */
+    .soon-badge {
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(48,209,88,0.15);
+      border: 1px solid rgba(48,209,88,0.3);
+      color: var(--green);
+      border-radius: 10px;
+      padding: 2px 7px;
+    }
+
+    /* Current stop */
+    .current-stop {
+      font-size: 11px;
+      color: var(--text2);
+      grid-column: 1;
+      grid-row: 2;
+      margin-top: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding-right: 8px;
+    }
+    .current-stop-none {
+      font-size: 11px;
+      color: #333;
+      grid-column: 1;
+      grid-row: 2;
+      margin-top: 5px;
+    }
+
+    /* Count box */
+    .count-box {
+      grid-column: 2;
+      grid-row: 1 / 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      padding: 8px 14px;
+      min-width: 64px;
+    }
+    .count-green  { background: rgba(48,209,88,0.13); }
+    .count-blue   { background: rgba(10,132,255,0.13); }
+    .count-orange { background: rgba(255,159,10,0.13); }
+    .count-none   { background: var(--surface2); }
+
+    .big-num {
+      font-size: 30px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .big-num-green  { color: var(--green); }
+    .big-num-blue   { color: var(--blue); }
+    .big-num-orange { color: var(--orange); }
+    .big-num-none   { color: #444; font-size: 22px; }
+
+    .count-label {
+      font-size: 10px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .label-green  { color: rgba(48,209,88,0.7); }
+    .label-blue   { color: rgba(10,132,255,0.7); }
+    .label-orange { color: rgba(255,159,10,0.7); }
+
+    /* ── Error state ── */
+    .error-bar {
+      background: rgba(255,69,58,0.1);
+      border: 1px solid rgba(255,69,58,0.2);
+      border-radius: 10px;
+      margin: 12px 14px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #ff453a;
+      display: none;
+    }
+    .error-bar.visible { display: block; }
+
+    /* ── Loading state ── */
+    .loading-overlay {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      font-size: 13px;
+      color: var(--text3);
+    }
+
+    /* ── Safe area bottom ── */
+    .bottom-pad {
+      height: max(env(safe-area-inset-bottom), 20px);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-row">
+      <div>
+        <div class="app-title">동탄역 → 집</div>
+        <div class="app-subtitle">실시간 버스 위치</div>
+      </div>
+      <button class="refresh-btn" id="refreshBtn" onclick="manualRefresh()">↻ 새로고침</button>
+    </div>
+  </header>
+
+  <div class="timer-bar">
+    <span class="timer-text" id="timerText">⏱ 불러오는 중...</span>
+    <span class="last-update" id="lastUpdate">—</span>
+  </div>
+  <div class="timer-progress">
+    <div class="timer-progress-fill" id="timerBar" style="width:100%"></div>
+  </div>
+
+  <div class="error-bar" id="errorBar"></div>
+
+  <div id="appContent">
+    <div class="loading-overlay">버스 정보를 불러오는 중...</div>
+  </div>
+
+  <div class="bottom-pad"></div>
+
+  <script>
+    const REFRESH_INTERVAL = 30;
+    let countdown = REFRESH_INTERVAL;
+    let timerInterval = null;
+
+    // 일반버스 번호 (녹색)
+    const REGULAR_BUSES = new Set(['200', '205', '208', '18']);
+
+    function busNumClass(num) {
+      return REGULAR_BUSES.has(num) ? 'num-regular' : 'num-hbus';
+    }
+
+    function countStyle(remaining) {
+      if (remaining <= 2) return { box: 'count-green', num: 'big-num-green', label: 'label-green' };
+      if (remaining <= 6) return { box: 'count-blue',  num: 'big-num-blue',  label: 'label-blue'  };
+      return                     { box: 'count-orange', num: 'big-num-orange', label: 'label-orange' };
+    }
+
+    function cardClass(remaining) {
+      if (remaining <= 2) return 'card-soon';
+      if (remaining <= 6) return 'card-active';
+      return 'card-far';
+    }
+
+    function renderCard(bus) {
+      if (!bus.hasService) {
+        let statusText = '운행 없음';
+        if (bus.reason === '동탄역 위치 탐지 중') statusText = '탐지 중…';
+        if (bus.reason === 'routeId 미설정') statusText = '설정 필요';
+        return `
+          <div class="card card-none">
+            <div class="bus-num num-none">${bus.routeNum}</div>
+            <div class="current-stop-none">${statusText}</div>
+            <div class="count-box count-none">
+              <div class="big-num big-num-none">—</div>
+            </div>
+          </div>`;
+      }
+
+      const style = countStyle(bus.remaining);
+      const badge = bus.remaining <= 2 ? '<span class="soon-badge">곧 도착</span>' : '';
+      return `
+        <div class="card ${cardClass(bus.remaining)}">
+          <div class="bus-num ${busNumClass(bus.routeNum)}">${bus.routeNum} ${badge}</div>
+          <div class="current-stop">📍 ${bus.currentStation}</div>
+          <div class="count-box ${style.box}">
+            <div class="big-num ${style.num}">${bus.remaining}</div>
+            <div class="count-label ${style.label}">정거장</div>
+          </div>
+        </div>`;
+    }
+
+    function renderAll(buses) {
+      const west = buses.filter(b => b.section === 'west');
+      const east = buses.filter(b => b.section === 'east');
+
+      const westCards = west.map(renderCard).join('');
+      const eastCards = east.map(renderCard).join('');
+
+      document.getElementById('appContent').innerHTML = `
+        <div class="section-header">🚏 동탄역(서측) 출발</div>
+        <div class="bus-grid">${westCards}</div>
+        <div class="section-divider"></div>
+        <div class="section-header">🚏 동탄역(동측) 출발</div>
+        <div class="bus-grid">${eastCards}</div>
+      `;
+    }
+
+    function updateLastUpdate() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('lastUpdate').textContent = `${hh}:${mm}:${ss} 기준`;
+    }
+
+    function updateTimer() {
+      const pct = (countdown / REFRESH_INTERVAL) * 100;
+      document.getElementById('timerBar').style.width = pct + '%';
+      document.getElementById('timerText').textContent = `⏱ ${countdown}초 후 갱신`;
+    }
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      countdown = REFRESH_INTERVAL;
+      updateTimer();
+      timerInterval = setInterval(() => {
+        countdown--;
+        updateTimer();
+        if (countdown <= 0) fetchBuses();
+      }, 1000);
+    }
+
+    async function fetchBuses() {
+      const btn = document.getElementById('refreshBtn');
+      btn.classList.add('loading');
+      document.getElementById('errorBar').classList.remove('visible');
+
+      try {
+        const res = await fetch('/api/buses');
+        if (!res.ok) throw new Error(`서버 오류 ${res.status}`);
+        const buses = await res.json();
+        renderAll(buses);
+        updateLastUpdate();
+        startTimer();
+      } catch (e) {
+        const bar = document.getElementById('errorBar');
+        bar.textContent = `⚠️ ${e.message} — 잠시 후 재시도합니다`;
+        bar.classList.add('visible');
+        startTimer();
+      } finally {
+        btn.classList.remove('loading');
+      }
+    }
+
+    function manualRefresh() {
+      if (timerInterval) clearInterval(timerInterval);
+      fetchBuses();
+    }
+
+    // Service Worker 등록
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
+    // 최초 로드
+    fetchBuses();
+  </script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+{
+  "_comment": "routeId 모르는 노선은 null 유지. targetSeq는 서버가 자동 탐지하거나 직접 입력 가능.",
+  "_howToFind": "GBIS 앱(경기버스정보) 또는 gbis.go.kr에서 노선 검색 후 routeId 확인",
+  "routes": [
+    {
+      "num": "200",
+      "routeId": "233000268",
+      "targetStationId": "55398",
+      "targetStationName": "동탄역(서측)",
+      "section": "west",
+      "targetSeq": null
+    },
+    {
+      "num": "205",
+      "routeId": "233000136",
+      "targetStationId": "55398",
+      "targetStationName": "동탄역(서측)",
+      "section": "west",
+      "targetSeq": null
+    },
+    {
+      "num": "H12",
+      "routeId": "241317017",
+      "targetStationId": "55398",
+      "targetStationName": "동탄역(서측)",
+      "section": "west",
+      "targetSeq": null
+    },
+    {
+      "num": "208",
+      "routeId": "233000424",
+      "targetStationId": "55398",
+      "targetStationName": "동탄역(서측)",
+      "section": "west",
+      "targetSeq": null
+    },
+    {
+      "num": "H17",
+      "routeId": "241317012",
+      "targetStationId": "55398",
+      "targetStationName": "동탄역(서측)",
+      "section": "west",
+      "targetSeq": null
+    },
+    {
+      "num": "18",
+      "routeId": "233000389",
+      "targetStationId": "55398",
+      "targetStationName": "동탄역(서측)",
+      "section": "west",
+      "targetSeq": null
+    },
+    {
+      "num": "H2",
+      "routeId": "233000416",
+      "targetStationId": "55399",
+      "targetStationName": "동탄역(동측)",
+      "section": "east",
+      "targetSeq": null
+    },
+    {
+      "num": "H9",
+      "routeId": "241317015",
+      "targetStationId": "55399",
+      "targetStationName": "동탄역(동측)",
+      "section": "east",
+      "targetSeq": null
+    }
+  ]
+}
