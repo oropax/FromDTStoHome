@@ -94,21 +94,23 @@ async function initRoutes() {
 // getBusLocationListv2 응답에서 stationId == targetStationId인 버스를 발견하면
 // 그 stationSeq를 targetSeq로 저장
 function discoverTargetSeq(route, buses) {
-  if (route.targetSeq != null) return; // 이미 알고 있음
   const hit = buses.find(b => String(b.stationId) === route.targetStationId);
-  if (hit) {
-    route.targetSeq = Number(hit.stationSeq);
-    console.log(`[discover] ${route.num}: 동탄역 stationSeq=${route.targetSeq} 자동 탐지 완료!`);
-    // routes.json에 저장 (재시작 후에도 유지)
-    try {
-      const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, 'routes.json'), 'utf8'));
-      const r = cfg.routes.find(r => r.num === route.num);
-      if (r) r.targetSeq = route.targetSeq;
-      fs.writeFileSync(path.join(__dirname, 'routes.json'), JSON.stringify(cfg, null, 2), 'utf8');
-      console.log(`[discover] ${route.num}: routes.json 업데이트 완료`);
-    } catch (e) {
-      console.warn(`[discover] routes.json 저장 실패:`, e.message);
-    }
+  if (!hit) return;
+
+  const apiSeq = Number(hit.stationSeq);
+  if (route.targetSeq === apiSeq) return; // 이미 정확함
+
+  // null이거나 엑셀 값과 다르면 실제 API 값으로 업데이트
+  console.log(`[discover] ${route.num}: targetSeq 업데이트 ${route.targetSeq} → ${apiSeq} (API 실측값)`);
+  route.targetSeq = apiSeq;
+  try {
+    const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, 'routes.json'), 'utf8'));
+    const r = cfg.routes.find(r => r.num === route.num);
+    if (r) r.targetSeq = route.targetSeq;
+    fs.writeFileSync(path.join(__dirname, 'routes.json'), JSON.stringify(cfg, null, 2), 'utf8');
+    console.log(`[discover] ${route.num}: routes.json 업데이트 완료`);
+  } catch (e) {
+    console.warn(`[discover] routes.json 저장 실패:`, e.message);
   }
 }
 
@@ -177,6 +179,31 @@ app.get('/api/buses', async (req, res) => {
   } catch (e) {
     console.error('[buses] 전체 오류:', e.message);
     res.status(500).json({ error: '버스 정보를 가져오지 못했습니다.' });
+  }
+});
+
+// ─── /api/debug — 원시 API 응답 진단용 ───────────────────────────────────────
+app.get('/api/debug', async (req, res) => {
+  try {
+    const results = await Promise.all(ROUTES.map(async (route) => {
+      const base = { routeNum: route.num, routeId: route.routeId, targetSeq: route.targetSeq, targetStationId: route.targetStationId };
+      if (!route.routeId) return { ...base, error: 'routeId 미설정' };
+      try {
+        const url = apiUrl('buslocationservice/v2/getBusLocationListv2', { routeId: route.routeId });
+        const data = await apiFetch(url);
+        const list = data?.response?.msgBody?.busLocationList;
+        const buses = (Array.isArray(list) ? list : list ? [list] : [])
+          .map(b => ({ stationSeq: Number(b.stationSeq), stationId: String(b.stationId) }))
+          .sort((a, b) => a.stationSeq - b.stationSeq);
+        const approachingCount = buses.filter(b => b.stationSeq < route.targetSeq).length;
+        return { ...base, busCount: buses.length, approachingCount, buses };
+      } catch (e) {
+        return { ...base, error: e.message };
+      }
+    }));
+    res.json(results);
+  } catch (e) {
+    res.status(500).json({ error: e.message });
   }
 });
 
