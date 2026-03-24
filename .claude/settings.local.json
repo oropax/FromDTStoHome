@@ -40,7 +40,16 @@
       "Bash(sort -k4)",
       "Bash(git add:*)",
       "Bash(git commit:*)",
-      "Bash(git push:*)"
+      "Bash(git push:*)",
+      "Bash(pip install:*)",
+      "Bash(python3 -c \"import openpyxl; print\\(''ok''\\)\")",
+      "Bash(pip3 install:*)",
+      "Bash(python3 -m pip install openpyxl)",
+      "Bash(python3 -c \":*)",
+      "Read(//c/Users/oropa/Downloads/**)",
+      "Read(//c/Users/oropa/**)",
+      "Bash(find /c/Users/oropa/Downloads -name *.xlsx)",
+      "Bash(python3:*)"
     ]
   }
 }
