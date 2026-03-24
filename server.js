@@ -13,6 +13,9 @@ const API_BASE = 'https://apis.data.go.kr/6410000';
 const routesConfig = JSON.parse(fs.readFileSync(path.join(__dirname, 'routes.json'), 'utf8'));
 const ROUTES = routesConfig.routes;
 
+// ─── stations.json 로드 (GBIS 엑셀 기반 정류장명) ────────────────────────────
+const STATIONS = JSON.parse(fs.readFileSync(path.join(__dirname, 'stations.json'), 'utf8'));
+
 // ─── API 헬퍼 ─────────────────────────────────────────────────────────────────
 function apiUrl(service, params) {
   const qs = new URLSearchParams({ serviceKey: API_KEY, _type: 'json', ...params });
@@ -116,10 +119,8 @@ function discoverTargetSeq(route, buses) {
 
 // ─── 정류장명 조회 ────────────────────────────────────────────────────────────
 function getStationName(route, stationSeq) {
-  if (route.stations) {
-    const s = route.stations.find(s => Number(s.stationSeq) === Number(stationSeq));
-    if (s) return s.stationName;
-  }
+  const name = STATIONS[route.num]?.[String(stationSeq)];
+  if (name) return name;
   return `정류장 ${stationSeq}`;
 }
 
