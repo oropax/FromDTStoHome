@@ -367,6 +367,9 @@
     }
 
     async function fetchBuses() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+
       const btn = document.getElementById('refreshBtn');
       btn.classList.add('loading');
       document.getElementById('errorBar').classList.remove('visible');
@@ -397,6 +400,11 @@
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
+
+    // 앱으로 복귀 시 즉시 갱신 (iOS PWA 백그라운드 타이머 중단 대응)
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') manualRefresh();
+    });
 
     // 최초 로드
     fetchBuses();
