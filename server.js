@@ -194,10 +194,17 @@ app.get('/api/debug', async (req, res) => {
         const data = await apiFetch(url);
         const list = data?.response?.msgBody?.busLocationList;
         const buses = (Array.isArray(list) ? list : list ? [list] : [])
-          .map(b => ({ stationSeq: Number(b.stationSeq), stationId: String(b.stationId) }))
+          .map(b => ({
+            stationSeq: Number(b.stationSeq),
+            stationId: String(b.stationId),
+            remaining: route.targetSeq != null ? route.targetSeq - Number(b.stationSeq) : null,
+            atTarget: String(b.stationId) === route.targetStationId
+          }))
           .sort((a, b) => a.stationSeq - b.stationSeq);
-        const approachingCount = buses.filter(b => b.stationSeq < route.targetSeq).length;
-        return { ...base, busCount: buses.length, approachingCount, buses };
+        const approachingCount = buses.filter(b => b.remaining != null && b.remaining > 0).length;
+        const selectedBus = buses.filter(b => b.remaining != null && b.remaining > 0)
+          .sort((a, b) => a.remaining - b.remaining)[0] || null;
+        return { ...base, busCount: buses.length, approachingCount, selectedBus, buses };
       } catch (e) {
         return { ...base, error: e.message };
       }
